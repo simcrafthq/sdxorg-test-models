@@ -1,0 +1,47 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "eval-order",
+    "label": "Left-associative arithmetic evaluation",
+    "description": "Verifies 4 - 5 + 6 evaluates left-to-right to 5.",
+    "time": {
+      "unit": "ticks",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "auxiliary",
+        "label": "auxiliary",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "4 - 5 + 6"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "auxiliary.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

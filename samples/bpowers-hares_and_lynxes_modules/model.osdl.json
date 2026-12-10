@@ -1,0 +1,214 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "hares-and-lynxes-modules",
+    "label": "Hares and Lynxes (Modular)",
+    "description": "Predator-prey ecosystem structured as two coupled OSDL composite definitions: hares and lynxes.",
+    "time": {
+      "unit": "years",
+      "integration": {
+        "method": "euler",
+        "dt": 0.5
+      }
+    },
+    "parameters": [
+      {
+        "name": "area",
+        "label": "area",
+        "default": 1000,
+        "description": "Habitat area."
+      },
+      {
+        "name": "size_of_one_time_lynx_harvest",
+        "label": "size of one time lynx harvest",
+        "default": 100,
+        "description": "One-time lynx harvest volume applied at time 4."
+      }
+    ],
+    "definitions": [
+      {
+        "name": "hares_module",
+        "parameters": [
+          {
+            "name": "birth_fraction",
+            "label": "birth fraction",
+            "default": 1.25
+          }
+        ],
+        "inputs": [
+          { "name": "area" },
+          { "name": "lynxes" }
+        ],
+        "components": [
+          {
+            "id": "hares",
+            "label": "hares",
+            "type": "sd.stock",
+            "params": { "initial": 50000, "nonNegative": true }
+          },
+          {
+            "id": "births",
+            "label": "births",
+            "type": "sd.flow",
+            "params": { "rate": { "expr": "max(0, hares.value * birth_fraction)" } }
+          },
+          {
+            "id": "deaths",
+            "label": "deaths",
+            "type": "sd.flow",
+            "params": { "rate": { "expr": "max(0, lynxes * hares_killed_per_lynx.value)" } }
+          },
+          {
+            "id": "hare_density",
+            "label": "hare density",
+            "type": "sd.auxiliary",
+            "params": { "value": { "expr": "hares.value / area" } }
+          },
+          {
+            "id": "hares_killed_per_lynx",
+            "label": "hares killed per lynx",
+            "type": "sd.lookup",
+            "params": {
+              "input": { "expr": "hare_density.value" },
+              "x": [0, 50, 100, 150.00000000000003, 200, 250, 300.00000000000006, 350.00000000000006, 400, 450, 500],
+              "y": [0, 50, 100, 150.00000000000003, 200, 250, 300.00000000000006, 350.00000000000006, 400, 450, 500]
+            }
+          }
+        ],
+        "connections": [
+          { "from": "births.out", "to": "hares.in" },
+          { "from": "hares.out", "to": "deaths.in" }
+        ]
+      },
+      {
+        "name": "lynxes_module",
+        "parameters": [
+          {
+            "name": "birth_fraction",
+            "label": "birth fraction",
+            "default": 0.25
+          }
+        ],
+        "inputs": [
+          { "name": "hare_density" },
+          { "name": "size_of_one_time_lynx_harvest" }
+        ],
+        "components": [
+          {
+            "id": "lynxes",
+            "label": "lynxes",
+            "type": "sd.stock",
+            "params": { "initial": 1250, "nonNegative": true }
+          },
+          {
+            "id": "births",
+            "label": "births",
+            "type": "sd.flow",
+            "params": { "rate": { "expr": "max(0, lynxes.value * birth_fraction)" } }
+          },
+          {
+            "id": "deaths",
+            "label": "deaths",
+            "type": "sd.flow",
+            "params": { "rate": { "expr": "max(0, death_fraction.value * lynxes.value)" } }
+          },
+          {
+            "id": "death_fraction",
+            "label": "death fraction",
+            "type": "sd.lookup",
+            "params": {
+              "input": { "expr": "hare_density" },
+              "x": [0, 10, 20, 30.000000000000004, 40, 50, 60.000000000000007, 70, 80, 90, 100],
+              "y": [
+                1,
+                0.6065306597126334,
+                0.36787944117144233,
+                0.2231301601484298,
+                0.1353352832366127,
+                0.0820849986238988,
+                0.049787068367863924,
+                0.030197383422318487,
+                0.01831563888873418,
+                0.011108996538242306,
+                0.006737946999085467
+              ]
+            }
+          },
+          {
+            "id": "harvest",
+            "label": "harvest",
+            "type": "sd.flow",
+            "params": {
+              "rate": {
+                "expr": "if(time() >= 4 && time() < 4.5, size_of_one_time_lynx_harvest / 0.5, 0)"
+              }
+            }
+          }
+        ],
+        "connections": [
+          { "from": "births.out", "to": "lynxes.in" },
+          { "from": "lynxes.out", "to": "deaths.in" },
+          { "from": "lynxes.out", "to": "harvest.in" }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "hares",
+        "label": "hares",
+        "type": "core.composite",
+        "params": {
+          "definition": "hares_module",
+          "inputs": {
+            "area": { "param": "area" },
+            "lynxes": { "expr": "lynxes.lynxes.value" }
+          }
+        }
+      },
+      {
+        "id": "lynxes",
+        "label": "lynxes",
+        "type": "core.composite",
+        "params": {
+          "definition": "lynxes_module",
+          "inputs": {
+            "hare_density": { "expr": "hares.hare_density.value" },
+            "size_of_one_time_lynx_harvest": { "param": "size_of_one_time_lynx_harvest" }
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 12,
+      "replications": 1,
+      "outputs": [
+        { "path": "hares.hares.value", "records": [{ "type": "timeseries", "interval": 0.5 }] },
+        { "path": "hares.births.rate", "records": [{ "type": "timeseries", "interval": 0.5 }] },
+        { "path": "hares.deaths.rate", "records": [{ "type": "timeseries", "interval": 0.5 }] },
+        { "path": "hares.hares_killed_per_lynx.value", "records": [{ "type": "timeseries", "interval": 0.5 }] },
+        { "path": "hares.hare_density.value", "records": [{ "type": "timeseries", "interval": 0.5 }] },
+        { "path": "lynxes.lynxes.value", "records": [{ "type": "timeseries", "interval": 0.5 }] },
+        { "path": "lynxes.births.rate", "records": [{ "type": "timeseries", "interval": 0.5 }] },
+        { "path": "lynxes.deaths.rate", "records": [{ "type": "timeseries", "interval": 0.5 }] },
+        { "path": "lynxes.harvest.rate", "records": [{ "type": "timeseries", "interval": 0.5 }] },
+        { "path": "lynxes.death_fraction.value", "records": [{ "type": "timeseries", "interval": 0.5 }] }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "main",
+      "label": "Coupled predator-prey modules",
+      "type": "canvas",
+      "elements": [
+        { "ref": "hares", "x": 140, "y": 140 },
+        { "ref": "lynxes", "x": 420, "y": 140 }
+      ]
+    }
+  ]
+}

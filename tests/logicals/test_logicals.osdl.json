@@ -1,0 +1,97 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-logicals",
+    "label": "Logical operators (AND, OR, NOT)",
+    "description": "Evaluates &&, ||, and ! on boolean-valued numeric inputs.",
+    "time": {
+      "unit": "minutes",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "true_input",
+        "label": "true input",
+        "default": 1
+      },
+      {
+        "name": "false_input",
+        "label": "false input",
+        "default": 0
+      }
+    ],
+    "components": [
+      {
+        "id": "and_output",
+        "label": "AND output",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(true_input && false_input, 1, 0)"
+          }
+        }
+      },
+      {
+        "id": "not_output",
+        "label": "NOT output",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(!false_input, 1, 0)"
+          }
+        }
+      },
+      {
+        "id": "or_output",
+        "label": "OR output",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(true_input || false_input, 1, 0)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "and_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "not_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "or_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

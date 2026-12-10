@@ -1,0 +1,99 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-macro-expression",
+    "label": "Expression macro as composite definition",
+    "description": "Translates a single-expression Vensim macro into an OSDL composite definition.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "macro_input",
+        "label": "macro input",
+        "default": 5
+      },
+      {
+        "name": "macro_parameter",
+        "label": "macro parameter",
+        "default": 1.1
+      }
+    ],
+    "definitions": [
+      {
+        "name": "expression_macro",
+        "inputs": [
+          {
+            "name": "input"
+          },
+          {
+            "name": "parameter"
+          }
+        ],
+        "components": [
+          {
+            "id": "result",
+            "type": "sd.auxiliary",
+            "params": {
+              "value": {
+                "expr": "input * parameter"
+              }
+            }
+          }
+        ],
+        "connections": []
+      }
+    ],
+    "components": [
+      {
+        "id": "expr_inst",
+        "type": "core.composite",
+        "params": {
+          "definition": "expression_macro",
+          "inputs": {
+            "input": {
+              "param": "macro_input"
+            },
+            "parameter": {
+              "param": "macro_parameter"
+            }
+          }
+        }
+      },
+      {
+        "id": "macro_output",
+        "label": "macro output",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "expr_inst.result.value"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "macro_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

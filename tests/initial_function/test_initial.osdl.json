@@ -1,0 +1,88 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-initial-function",
+    "label": "Initial function snapshot",
+    "description": "Captures the initial value of an inflow using a zero-flow stock initialised from that flow.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "stock_a",
+        "label": "StockA",
+        "type": "sd.stock",
+        "params": {
+          "initial": 10
+        }
+      },
+      {
+        "id": "inflow_a",
+        "label": "InflowA",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "stock_a.value"
+          }
+        }
+      },
+      {
+        "id": "stock_a_initial_value",
+        "label": "StockA Initial Value",
+        "type": "sd.stock",
+        "params": {
+          "initial": {
+            "expr": "inflow_a.rate"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "inflow_a.out",
+        "to": "stock_a.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 10,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "inflow_a.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_a.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_a_initial_value.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-number-handling",
+    "label": "Floating-point division",
+    "description": "Verifies 3 / 4 equals 0.75 without integer truncation.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "numerator",
+        "label": "numerator",
+        "default": 3
+      },
+      {
+        "name": "denominator",
+        "label": "denominator",
+        "default": 4
+      },
+      {
+        "name": "quotient_target",
+        "label": "quotient target",
+        "default": 0.75
+      }
+    ],
+    "components": [
+      {
+        "id": "quotient",
+        "label": "quotient",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "numerator / denominator"
+          }
+        }
+      },
+      {
+        "id": "equality",
+        "label": "equality",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(quotient.value == quotient_target, 1, 0)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "equality.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "quotient.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

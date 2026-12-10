@@ -1,0 +1,179 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-delay-xmile",
+    "label": "XMILE fixed pipeline delays",
+    "description": "Tests XMILE DELAY(input, duration, initial) mapped to sd.pipeline with non-zero start time.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      },
+      "start": 1
+    },
+    "parameters": [
+      {
+        "name": "converter_1",
+        "label": "Converter 1",
+        "default": 0.02
+      }
+    ],
+    "components": [
+      {
+        "id": "stock_1",
+        "label": "Stock 1",
+        "type": "sd.stock",
+        "params": {
+          "initial": 100,
+          "nonNegative": true
+        }
+      },
+      {
+        "id": "flow_2",
+        "label": "Flow 2",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "max(0, converter_1 * stock_1.value)"
+          }
+        }
+      },
+      {
+        "id": "delay_stock_1",
+        "label": "Delay Stock 1",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "stock_1.value"
+          },
+          "delayTime": 1
+        }
+      },
+      {
+        "id": "delay_stock_1_0",
+        "label": "Delay Stock 1 0",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "stock_1.value"
+          },
+          "delayTime": 1,
+          "initial": 0
+        }
+      },
+      {
+        "id": "delay_flow_2",
+        "label": "Delay Flow 2",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "flow_2.rate"
+          },
+          "delayTime": 5
+        }
+      },
+      {
+        "id": "delay_flow_2_20",
+        "label": "Delay Flow 2 20",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "flow_2.rate"
+          },
+          "delayTime": 5,
+          "initial": -20
+        }
+      },
+      {
+        "id": "converter_2",
+        "label": "Converter 2",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "((stock_1.value / delay_stock_1.value) - 1) * 100"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "flow_2.out",
+        "to": "stock_1.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 12,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "converter_2.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "delay_stock_1.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "delay_stock_1_0.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "delay_flow_2.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "delay_flow_2_20.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "flow_2.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_1.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

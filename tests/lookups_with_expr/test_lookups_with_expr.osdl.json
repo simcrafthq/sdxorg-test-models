@@ -1,0 +1,65 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-lookups-with-expr",
+    "label": "Lookup table with trigonometric input expression",
+    "description": "Evaluates a lookup table whose input is 1 + sin(2 * 3.14 * time() / 30).",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "lookup_expr",
+        "label": "lookup expr",
+        "type": "sd.lookup",
+        "params": {
+          "input": {
+            "expr": "1 + sin(2 * 3.14 * time() / 30)"
+          },
+          "x": [
+            0,
+            0.165138,
+            0.269113,
+            0.397554,
+            0.75841,
+            1.08869,
+            2
+          ],
+          "y": [
+            10,
+            5.17544,
+            3.85965,
+            2.67544,
+            0.921053,
+            0.307018,
+            0
+          ]
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "lookup_expr.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

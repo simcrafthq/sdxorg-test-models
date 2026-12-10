@@ -1,0 +1,83 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "xidz-zidz",
+    "label": "Safe division (ZIDZ and XIDZ)",
+    "description": "Uses lazy if() evaluation to implement safe division with zero and custom fallbacks.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "alternate",
+        "label": "alternate",
+        "default": 4
+      },
+      {
+        "name": "numerator",
+        "label": "numerator",
+        "default": 11
+      },
+      {
+        "name": "zero",
+        "label": "zero",
+        "default": 0
+      }
+    ],
+    "components": [
+      {
+        "id": "test_zidz",
+        "label": "test zidz",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(zero == 0, 0, numerator / zero)"
+          }
+        }
+      },
+      {
+        "id": "text_xidz",
+        "label": "text xidz",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(zero == 0, alternate, numerator / zero)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "test_zidz.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "text_xidz.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-smooth-and-stock",
+    "label": "Smooth elements combined with stocks",
+    "description": "Combines first- and third-order sd.smooth components with independent stocks.",
+    "time": {
+      "unit": "minutes",
+      "integration": {
+        "method": "euler",
+        "dt": 0.25
+      }
+    },
+    "parameters": [
+      {
+        "name": "smoothing_time",
+        "label": "Smoothing Time",
+        "default": 2
+      }
+    ],
+    "components": [
+      {
+        "id": "input",
+        "label": "Input",
+        "type": "sd.stock",
+        "params": {
+          "initial": 4
+        }
+      },
+      {
+        "id": "smoothed_input",
+        "label": "Smoothed Input",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "param": "smoothing_time"
+          },
+          "order": 1
+        }
+      },
+      {
+        "id": "rate",
+        "label": "rate",
+        "type": "sd.flow",
+        "params": {
+          "rate": 5
+        }
+      },
+      {
+        "id": "accumulation",
+        "label": "accumulation",
+        "type": "sd.stock",
+        "params": {
+          "initial": 0
+        }
+      },
+      {
+        "id": "first_order_smooth",
+        "label": "first order smooth",
+        "type": "sd.smooth",
+        "params": {
+          "input": 100,
+          "delayTime": 2,
+          "order": 1
+        }
+      },
+      {
+        "id": "third_order_smooth",
+        "label": "third order smooth",
+        "type": "sd.smooth",
+        "params": {
+          "input": 100,
+          "delayTime": 2,
+          "order": 3
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "rate.out",
+        "to": "accumulation.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 45,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "accumulation.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "first_order_smooth.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "input.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "rate.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "smoothed_input.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "third_order_smooth.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

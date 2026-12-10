@@ -1,0 +1,47 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-constant-expressions",
+    "label": "Constant expressions",
+    "description": "Evaluates a constant division expression 10 / 3.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "my_variable",
+        "label": "My Variable",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "10 / 3"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "my_variable.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

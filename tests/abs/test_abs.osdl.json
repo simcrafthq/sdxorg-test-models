@@ -1,0 +1,86 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-abs",
+    "label": "Absolute value",
+    "description": "Applies abs() to a stock that rises from -10 to 10.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "stock_a",
+        "label": "StockA",
+        "type": "sd.stock",
+        "params": {
+          "initial": -10
+        }
+      },
+      {
+        "id": "flow_a",
+        "label": "FlowA",
+        "type": "sd.flow",
+        "params": {
+          "rate": 1
+        }
+      },
+      {
+        "id": "test_abs",
+        "label": "test abs",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "abs(stock_a.value)"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "flow_a.out",
+        "to": "stock_a.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 20,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "flow_a.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_a.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "test_abs.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

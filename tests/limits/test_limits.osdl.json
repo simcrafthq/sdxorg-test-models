@@ -1,0 +1,69 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-limits",
+    "label": "Stock and flow metadata limits",
+    "description": "Integrates a bounded stock with unit inflow from 1 to 51 over 50 months.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "limited_flow",
+        "label": "Limited Flow",
+        "type": "sd.flow",
+        "params": {
+          "rate": 1
+        }
+      },
+      {
+        "id": "limited_stock",
+        "label": "Limited Stock",
+        "type": "sd.stock",
+        "params": {
+          "initial": 1,
+          "min": 0,
+          "max": 100
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "limited_flow.out",
+        "to": "limited_stock.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 50,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "limited_flow.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "limited_stock.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

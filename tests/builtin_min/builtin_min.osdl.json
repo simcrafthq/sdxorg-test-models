@@ -1,0 +1,47 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "builtin-min",
+    "label": "Built-in min",
+    "description": "Evaluates min(time(), 5) over 10 months.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "output",
+        "label": "output",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "min(time(), 5)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 10,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

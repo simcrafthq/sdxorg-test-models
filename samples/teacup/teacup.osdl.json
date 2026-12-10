@@ -1,0 +1,90 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "teacup",
+    "label": "Teacup Cooling",
+    "description": "Newton's law of cooling for a cup of tea approaching ambient room temperature.",
+    "time": {
+      "unit": "minutes",
+      "integration": {
+        "method": "euler",
+        "dt": 0.125
+      }
+    },
+    "parameters": [
+      {
+        "name": "characteristic_time",
+        "label": "Characteristic Time",
+        "default": 10,
+        "unit": "minutes",
+        "min": 0,
+        "description": "Time constant for the cup to cool 1/e of the way to room temperature."
+      },
+      {
+        "name": "room_temperature",
+        "label": "Room Temperature",
+        "default": 70,
+        "unit": "degF",
+        "min": -459.67,
+        "description": "Ambient room temperature."
+      }
+    ],
+    "components": [
+      {
+        "id": "teacup_temperature",
+        "label": "Teacup Temperature",
+        "type": "sd.stock",
+        "description": "Current temperature of the tea.",
+        "params": {
+          "initial": 180
+        }
+      },
+      {
+        "id": "heat_loss_to_room",
+        "label": "Heat Loss to Room",
+        "type": "sd.flow",
+        "description": "Rate of heat transfer from the teacup to the room.",
+        "params": {
+          "rate": {
+            "expr": "(teacup_temperature.value - room_temperature) / characteristic_time"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "teacup_temperature.out",
+        "to": "heat_loss_to_room.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 30,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "heat_loss_to_room.rate",
+          "records": [{ "type": "timeseries", "interval": 0.125 }]
+        },
+        {
+          "path": "teacup_temperature.value",
+          "records": [{ "type": "timeseries", "interval": 0.125 }]
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "main",
+      "label": "Stock and flow diagram",
+      "type": "canvas",
+      "elements": [
+        { "ref": "teacup_temperature", "x": 120, "y": 120 },
+        { "ref": "heat_loss_to_room", "x": 340, "y": 120 }
+      ]
+    }
+  ]
+}

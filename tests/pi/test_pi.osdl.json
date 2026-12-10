@@ -1,0 +1,85 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-pi",
+    "label": "Built-in constant pi",
+    "description": "Evaluates pi, sin(pi), and cos(pi).",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "test_sin",
+        "label": "test sin",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "sin(pi)"
+          }
+        }
+      },
+      {
+        "id": "test_cos",
+        "label": "test cos",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "cos(pi)"
+          }
+        }
+      },
+      {
+        "id": "test_pi",
+        "label": "test pi",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "pi"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "test_sin.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "test_cos.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "test_pi.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

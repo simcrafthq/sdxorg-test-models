@@ -1,0 +1,69 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-euler-step-vs-saveper",
+    "label": "Integration step size versus sampling interval",
+    "description": "Integrates cos(2*pi*t) at dt=0.03125 while recording timeseries output at interval=1.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 0.03125
+      }
+    },
+    "components": [
+      {
+        "id": "cosine_of_t",
+        "label": "Cosine of t",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "cos(time() * 2 * 3.14159265358)"
+          }
+        }
+      },
+      {
+        "id": "sine_of_t",
+        "label": "Sine of t",
+        "type": "sd.stock",
+        "params": {
+          "initial": 10
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "cosine_of_t.out",
+        "to": "sine_of_t.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "cosine_of_t.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "sine_of_t.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

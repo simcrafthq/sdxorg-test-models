@@ -1,0 +1,139 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "sir",
+    "label": "SIR Epidemic",
+    "description": "Susceptible-infectious-recovered compartment model with constant total population parameter.",
+    "time": {
+      "unit": "days",
+      "integration": {
+        "method": "euler",
+        "dt": 0.03125
+      }
+    },
+    "parameters": [
+      {
+        "name": "contact_infectivity",
+        "label": "Contact Infectivity",
+        "default": 0.3,
+        "unit": "1/day",
+        "description": "Effective daily contact rate multiplied by transmission probability."
+      },
+      {
+        "name": "duration",
+        "label": "Duration",
+        "default": 5,
+        "unit": "days",
+        "description": "Mean infectious period."
+      },
+      {
+        "name": "total_population",
+        "label": "Total Population",
+        "default": 1000,
+        "unit": "persons",
+        "description": "Reference population denominator used in the infection rate."
+      }
+    ],
+    "components": [
+      {
+        "id": "susceptible",
+        "label": "Susceptible",
+        "type": "sd.stock",
+        "description": "Uninfected population.",
+        "params": {
+          "initial": { "param": "total_population" }
+        }
+      },
+      {
+        "id": "infectious",
+        "label": "Infectious",
+        "type": "sd.stock",
+        "description": "Infected population capable of transmitting the disease.",
+        "params": {
+          "initial": 5
+        }
+      },
+      {
+        "id": "recovered",
+        "label": "Recovered",
+        "type": "sd.stock",
+        "description": "Population that has recovered from the disease.",
+        "params": {
+          "initial": 0
+        }
+      },
+      {
+        "id": "succumbing",
+        "label": "Succumbing",
+        "type": "sd.flow",
+        "description": "New infections per day.",
+        "params": {
+          "rate": {
+            "expr": "susceptible.value * infectious.value / total_population * contact_infectivity"
+          }
+        }
+      },
+      {
+        "id": "recovering",
+        "label": "Recovering",
+        "type": "sd.flow",
+        "description": "Recoveries per day.",
+        "params": {
+          "rate": {
+            "expr": "infectious.value / duration"
+          }
+        }
+      }
+    ],
+    "connections": [
+      { "from": "susceptible.out", "to": "succumbing.in" },
+      { "from": "succumbing.out", "to": "infectious.in" },
+      { "from": "infectious.out", "to": "recovering.in" },
+      { "from": "recovering.out", "to": "recovered.in" }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "susceptible.value",
+          "records": [{ "type": "timeseries", "interval": 0.03125 }]
+        },
+        {
+          "path": "infectious.value",
+          "records": [{ "type": "timeseries", "interval": 0.03125 }]
+        },
+        {
+          "path": "recovered.value",
+          "records": [{ "type": "timeseries", "interval": 0.03125 }]
+        },
+        {
+          "path": "succumbing.rate",
+          "records": [{ "type": "timeseries", "interval": 0.03125 }]
+        },
+        {
+          "path": "recovering.rate",
+          "records": [{ "type": "timeseries", "interval": 0.03125 }]
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "main",
+      "label": "Stock and flow diagram",
+      "type": "canvas",
+      "elements": [
+        { "ref": "susceptible", "x": 80, "y": 140 },
+        { "ref": "succumbing", "x": 260, "y": 140 },
+        { "ref": "infectious", "x": 440, "y": 140 },
+        { "ref": "recovering", "x": 620, "y": 140 },
+        { "ref": "recovered", "x": 800, "y": 140 }
+      ]
+    }
+  ]
+}

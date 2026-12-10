@@ -1,0 +1,59 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-log",
+    "label": "Logarithm with arbitrary base",
+    "description": "Computes log base 3 of 71 using ln(X) / ln(base).",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "base",
+        "label": "base",
+        "default": 3
+      },
+      {
+        "name": "x",
+        "label": "X",
+        "default": 71
+      }
+    ],
+    "components": [
+      {
+        "id": "log_test",
+        "label": "log test",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "ln(x) / ln(base)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "log_test.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

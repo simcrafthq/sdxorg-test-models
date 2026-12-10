@@ -1,0 +1,64 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-parentheses",
+    "label": "Operator grouping with parentheses",
+    "description": "Evaluates Var1 * (Var2 + Var3) = 144.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "var1",
+        "label": "Var1",
+        "default": 6
+      },
+      {
+        "name": "var2",
+        "label": "Var2",
+        "default": 7
+      },
+      {
+        "name": "var3",
+        "label": "Var3",
+        "default": 17
+      }
+    ],
+    "components": [
+      {
+        "id": "equation_parenthesis_test",
+        "label": "Equation Parenthesis Test",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "var1 * (var2 + var3)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "equation_parenthesis_test.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

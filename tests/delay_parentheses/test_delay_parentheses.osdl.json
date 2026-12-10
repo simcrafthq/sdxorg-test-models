@@ -1,0 +1,87 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-delay-parentheses",
+    "label": "Delay with parenthesised input expression",
+    "description": "Applies a first-order exponential delay to the sum of two step inputs.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "gen1",
+        "label": "Gen1",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(time() >= 3, 3, 0)"
+          }
+        }
+      },
+      {
+        "id": "gen2",
+        "label": "Gen2",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(time() >= 10, -2, 0)"
+          }
+        }
+      },
+      {
+        "id": "delay_them",
+        "label": "Delay Them",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "gen1.value + gen2.value"
+          },
+          "delayTime": 10,
+          "order": 1
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 50,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "delay_them.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "gen1.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "gen2.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
