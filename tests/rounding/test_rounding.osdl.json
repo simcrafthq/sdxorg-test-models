@@ -1,0 +1,85 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-rounding",
+    "label": "Truncation toward zero and signed modulo",
+    "description": "Applies truncation toward zero and modulo 3 across StockA from -10 to 10.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "stock_a",
+        "label": "StockA",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "-10 + time() / 10"
+          }
+        }
+      },
+      {
+        "id": "test_integer",
+        "label": "test integer",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(stock_a.value >= 0, floor(stock_a.value), ceil(stock_a.value))"
+          }
+        }
+      },
+      {
+        "id": "test_modulo",
+        "label": "test modulo",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "stock_a.value % 3"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 200,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "stock_a.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "test_integer.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "test_modulo.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

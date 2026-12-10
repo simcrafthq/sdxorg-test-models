@@ -1,0 +1,145 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-input-functions",
+    "label": "Test input functions (STEP, PULSE, PULSE TRAIN, RAMP)",
+    "description": "Replicates Vensim STEP, PULSE, PULSE TRAIN, and RAMP test inputs with OSDL expressions.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 0.0625
+      }
+    },
+    "components": [
+      {
+        "id": "test_pulse",
+        "label": "Test Pulse",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(time() >= 3 && time() < 5, 1, 0)"
+          }
+        }
+      },
+      {
+        "id": "test_pulse_train",
+        "label": "Test Pulse Train",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(time() >= 7 && time() <= 12 && ((time() - 7) % 2) < 1, 1, 0)"
+          }
+        }
+      },
+      {
+        "id": "test_ramp",
+        "label": "Test Ramp",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(time() < 14, 0, min(time(), 17) - 14)"
+          }
+        }
+      },
+      {
+        "id": "test_step",
+        "label": "Test Step",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(time() >= 1, 1, 0)"
+          }
+        }
+      },
+      {
+        "id": "input_a",
+        "label": "InputA",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "test_pulse.value + test_pulse_train.value + test_ramp.value + test_step.value"
+          }
+        }
+      },
+      {
+        "id": "stock_a",
+        "label": "StockA",
+        "type": "sd.stock",
+        "params": {
+          "initial": 0
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "input_a.out",
+        "to": "stock_a.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 25,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "input_a.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.0625
+            }
+          ]
+        },
+        {
+          "path": "stock_a.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.0625
+            }
+          ]
+        },
+        {
+          "path": "test_pulse.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.0625
+            }
+          ]
+        },
+        {
+          "path": "test_pulse_train.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.0625
+            }
+          ]
+        },
+        {
+          "path": "test_ramp.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.0625
+            }
+          ]
+        },
+        {
+          "path": "test_step.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.0625
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

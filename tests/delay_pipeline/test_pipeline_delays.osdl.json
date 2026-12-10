@@ -1,0 +1,296 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-pipeline-delays",
+    "label": "Pipeline and higher-order delays",
+    "description": "Compares fixed pipeline delays with second- and third-order exponential delays.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 0.5
+      }
+    },
+    "parameters": [
+      {
+        "name": "fractional_multiple",
+        "label": "Fractional Multiple",
+        "default": 2.5
+      },
+      {
+        "name": "initial_value",
+        "label": "Initial Value",
+        "default": 6
+      },
+      {
+        "name": "integer_multiple",
+        "label": "Integer Multiple",
+        "default": 5
+      }
+    ],
+    "components": [
+      {
+        "id": "input",
+        "label": "Input",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "-1 + if(time() >= 5, 5, 0)"
+          }
+        }
+      },
+      {
+        "id": "changing_delay_time",
+        "label": "Changing Delay Time",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "4 + if(time() >= 15, 2, 0)"
+          }
+        }
+      },
+      {
+        "id": "fractional_delay_time",
+        "label": "Fractional Delay Time",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "fractional_multiple * 0.5"
+          }
+        }
+      },
+      {
+        "id": "integer_delay_time",
+        "label": "Integer Delay Time",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "0.5 * integer_multiple"
+          }
+        }
+      },
+      {
+        "id": "output_changing_delay_time",
+        "label": "Output Changing Delay Time",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "changing_delay_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          }
+        }
+      },
+      {
+        "id": "output_fractional_pipeline_delay",
+        "label": "Output Fractional Pipeline Delay",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "fractional_delay_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          }
+        }
+      },
+      {
+        "id": "output_integer_pipeline_delay",
+        "label": "Output Integer Pipeline Delay",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "integer_delay_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          }
+        }
+      },
+      {
+        "id": "output_second_order_delay",
+        "label": "Output Second Order Delay",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "fractional_delay_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 2
+        }
+      },
+      {
+        "id": "output_second_order_delay_mod",
+        "label": "Output Second Order Delay with Modified Delay Time",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": 1,
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 2
+        }
+      },
+      {
+        "id": "output_third_order_delay",
+        "label": "Output Third order Delay",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "fractional_delay_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 3
+        }
+      },
+      {
+        "id": "output_third_order_delay_mod",
+        "label": "Output Third order Delay with Modified Delay Time",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": 1.5,
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 3
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "changing_delay_time.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "fractional_delay_time.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "input.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "integer_delay_time.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "output_changing_delay_time.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "output_fractional_pipeline_delay.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "output_integer_pipeline_delay.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "output_second_order_delay.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "output_second_order_delay_mod.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "output_third_order_delay.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        },
+        {
+          "path": "output_third_order_delay_mod.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

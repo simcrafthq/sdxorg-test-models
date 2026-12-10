@@ -1,0 +1,174 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-arguments",
+    "label": "Nested function arguments",
+    "description": "Exercises expressions inside delay and smooth parameters, including nested delays.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "constant",
+        "label": "constant",
+        "default": 29
+      }
+    ],
+    "components": [
+      {
+        "id": "outer_mult_inner_mult",
+        "label": "Outer Multiple Inner Multiple",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "time()"
+          },
+          "delayTime": {
+            "expr": "constant % 4"
+          },
+          "order": 1
+        }
+      },
+      {
+        "id": "outer_mult_inner_single",
+        "label": "Outer Multiple Inner Single",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "time()"
+          },
+          "delayTime": {
+            "param": "constant"
+          },
+          "order": 1
+        }
+      },
+      {
+        "id": "inner_delay_mod",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "time()"
+          },
+          "delayTime": {
+            "expr": "constant % 3"
+          },
+          "order": 3
+        }
+      },
+      {
+        "id": "outer_mult_mid_mult_inner_mult",
+        "label": "Outer Multiple Middle Multiple Inner Multiple",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "inner_delay_mod.value"
+          },
+          "delayTime": {
+            "param": "constant"
+          },
+          "initial": 1,
+          "order": 2
+        }
+      },
+      {
+        "id": "inner_delay_abs",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "time()"
+          },
+          "delayTime": {
+            "expr": "abs(constant)"
+          },
+          "order": 3
+        }
+      },
+      {
+        "id": "outer_mult_mid_mult_inner_single",
+        "label": "Outer Multiple Middle Multiple Inner Single",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "inner_delay_abs.value"
+          },
+          "delayTime": {
+            "param": "constant"
+          },
+          "initial": 1,
+          "order": 2
+        }
+      },
+      {
+        "id": "outer_single_inner_mult",
+        "label": "Outer Single Inner Multiple",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(0 >= constant && 0 < constant + 2, 1, 0)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 10,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "outer_mult_inner_mult.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "outer_mult_inner_single.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "outer_mult_mid_mult_inner_mult.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "outer_mult_mid_mult_inner_single.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "outer_single_inner_mult.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

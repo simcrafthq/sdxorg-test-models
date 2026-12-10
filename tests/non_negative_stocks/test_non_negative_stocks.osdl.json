@@ -1,0 +1,187 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-non-negative-stocks",
+    "label": "Non-negative and unconstrained stocks",
+    "description": "Compares stocks with nonNegative: true against unconstrained stocks under draining flows.",
+    "time": {
+      "unit": "ticks",
+      "integration": {
+        "method": "euler",
+        "dt": 1.5
+      }
+    },
+    "components": [
+      {
+        "id": "outflow",
+        "label": "OutFlow",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": 1
+        }
+      },
+      {
+        "id": "outflow_0",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "outflow.value"
+          }
+        }
+      },
+      {
+        "id": "outflow_1",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "outflow.value"
+          }
+        }
+      },
+      {
+        "id": "test_stock_0",
+        "label": "TestStock0",
+        "type": "sd.stock",
+        "params": {
+          "initial": 25
+        }
+      },
+      {
+        "id": "test_stock_1",
+        "label": "TestStock1",
+        "type": "sd.stock",
+        "params": {
+          "initial": 25,
+          "nonNegative": true
+        }
+      },
+      {
+        "id": "if_else",
+        "label": "if_else",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(time() > 10, time(), -time())"
+          }
+        }
+      },
+      {
+        "id": "if_else_2",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "if_else.value"
+          }
+        }
+      },
+      {
+        "id": "if_else_3",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "if_else.value"
+          }
+        }
+      },
+      {
+        "id": "test_stock_2",
+        "label": "TestStock2",
+        "type": "sd.stock",
+        "params": {
+          "initial": 10
+        }
+      },
+      {
+        "id": "test_stock_3",
+        "label": "TestStock3",
+        "type": "sd.stock",
+        "params": {
+          "initial": 10,
+          "nonNegative": true
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "test_stock_0.out",
+        "to": "outflow_0.in"
+      },
+      {
+        "from": "test_stock_1.out",
+        "to": "outflow_1.in"
+      },
+      {
+        "from": "if_else_2.out",
+        "to": "test_stock_2.in"
+      },
+      {
+        "from": "if_else_3.out",
+        "to": "test_stock_3.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 60,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "outflow.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1.5
+            }
+          ]
+        },
+        {
+          "path": "if_else.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1.5
+            }
+          ]
+        },
+        {
+          "path": "test_stock_0.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1.5
+            }
+          ]
+        },
+        {
+          "path": "test_stock_1.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1.5
+            }
+          ]
+        },
+        {
+          "path": "test_stock_2.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1.5
+            }
+          ]
+        },
+        {
+          "path": "test_stock_3.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1.5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

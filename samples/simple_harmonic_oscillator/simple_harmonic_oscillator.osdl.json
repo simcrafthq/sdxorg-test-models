@@ -1,0 +1,97 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "simple-harmonic-oscillator",
+    "label": "Simple Harmonic Oscillator",
+    "description": "Undamped mass-spring harmonic oscillator.",
+    "time": {
+      "unit": "seconds",
+      "integration": {
+        "method": "euler",
+        "dt": 0.01
+      }
+    },
+    "parameters": [
+      {
+        "name": "elastic_constant",
+        "label": "elastic constant",
+        "default": 0.5,
+        "unit": "kg/s^2",
+        "description": "Spring stiffness."
+      },
+      {
+        "name": "initial_position",
+        "label": "initial position",
+        "default": 50,
+        "unit": "m",
+        "description": "Initial displacement of the mass."
+      },
+      {
+        "name": "mass",
+        "label": "mass",
+        "default": 10,
+        "unit": "kg",
+        "description": "Mass of the oscillating object."
+      }
+    ],
+    "components": [
+      {
+        "id": "position",
+        "label": "position",
+        "type": "sd.stock",
+        "description": "Displacement of the mass.",
+        "params": { "initial": { "param": "initial_position" } }
+      },
+      {
+        "id": "speed",
+        "label": "speed",
+        "type": "sd.stock",
+        "description": "Velocity of the mass.",
+        "params": { "initial": 0 }
+      },
+      {
+        "id": "velocity_flow",
+        "type": "sd.flow",
+        "description": "Rate of change of position.",
+        "params": { "rate": { "expr": "speed.value" } }
+      },
+      {
+        "id": "elastic_acceleration",
+        "label": "elastic acceleration",
+        "type": "sd.flow",
+        "description": "Acceleration from Hooke's law.",
+        "params": { "rate": { "expr": "-elastic_constant / mass * position.value" } }
+      }
+    ],
+    "connections": [
+      { "from": "velocity_flow.out", "to": "position.in" },
+      { "from": "elastic_acceleration.out", "to": "speed.in" }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 50,
+      "replications": 1,
+      "outputs": [
+        { "path": "elastic_acceleration.rate", "records": [{ "type": "timeseries", "interval": 0.1 }] },
+        { "path": "position.value", "records": [{ "type": "timeseries", "interval": 0.1 }] },
+        { "path": "speed.value", "records": [{ "type": "timeseries", "interval": 0.1 }] }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "main",
+      "label": "Mass-spring oscillator",
+      "type": "canvas",
+      "elements": [
+        { "ref": "velocity_flow", "x": 120, "y": 100 },
+        { "ref": "position", "x": 320, "y": 100 },
+        { "ref": "elastic_acceleration", "x": 120, "y": 240 },
+        { "ref": "speed", "x": 320, "y": 240 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "roessler-chaos",
+    "label": "Rössler Chaotic Attractor",
+    "description": "Three-dimensional continuous chaotic system defined by the Rössler differential equations.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 0.03125
+      }
+    },
+    "parameters": [
+      { "name": "a", "default": 0.2, "description": "Linear feedback parameter for y." },
+      { "name": "b", "default": 0.2, "description": "Constant inflow parameter for z." },
+      { "name": "c", "default": 5.7, "description": "Threshold parameter for z." }
+    ],
+    "components": [
+      { "id": "x", "type": "sd.stock", "params": { "initial": 0.5 } },
+      { "id": "y", "type": "sd.stock", "params": { "initial": 0.5 } },
+      { "id": "z", "type": "sd.stock", "params": { "initial": 0.4 } },
+      {
+        "id": "dxdt",
+        "type": "sd.flow",
+        "params": { "rate": { "expr": "-y.value - z.value" } }
+      },
+      {
+        "id": "dydt",
+        "type": "sd.flow",
+        "params": { "rate": { "expr": "x.value + a * y.value" } }
+      },
+      {
+        "id": "dzdt",
+        "type": "sd.flow",
+        "params": { "rate": { "expr": "b + z.value * (x.value - c)" } }
+      }
+    ],
+    "connections": [
+      { "from": "dxdt.out", "to": "x.in" },
+      { "from": "dydt.out", "to": "y.in" },
+      { "from": "dzdt.out", "to": "z.in" }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        { "path": "dxdt.rate", "records": [{ "type": "timeseries", "interval": 0.03125 }] },
+        { "path": "dydt.rate", "records": [{ "type": "timeseries", "interval": 0.03125 }] },
+        { "path": "dzdt.rate", "records": [{ "type": "timeseries", "interval": 0.03125 }] },
+        { "path": "x.value", "records": [{ "type": "timeseries", "interval": 0.03125 }] },
+        { "path": "y.value", "records": [{ "type": "timeseries", "interval": 0.03125 }] },
+        { "path": "z.value", "records": [{ "type": "timeseries", "interval": 0.03125 }] }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "main",
+      "label": "Rössler system",
+      "type": "canvas",
+      "elements": [
+        { "ref": "dxdt", "x": 120, "y": 80 },
+        { "ref": "x", "x": 320, "y": 80 },
+        { "ref": "dydt", "x": 120, "y": 200 },
+        { "ref": "y", "x": 320, "y": 200 },
+        { "ref": "dzdt", "x": 120, "y": 320 },
+        { "ref": "z", "x": 320, "y": 320 }
+      ]
+    }
+  ]
+}

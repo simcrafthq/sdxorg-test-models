@@ -1,0 +1,72 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-lookups-inline-bounded",
+    "label": "Bounded inline lookup table",
+    "description": "Evaluates an inline lookup table at a constant parameter input of 50.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "key_variable",
+        "label": "Key Variable",
+        "default": 50
+      }
+    ],
+    "components": [
+      {
+        "id": "variable_with_inline_lookup",
+        "label": "Variable with Inline Lookup",
+        "type": "sd.lookup",
+        "params": {
+          "input": {
+            "param": "key_variable"
+          },
+          "x": [
+            0,
+            5,
+            20,
+            30,
+            70,
+            90.353,
+            100
+          ],
+          "y": [
+            0,
+            0.01,
+            0.2,
+            0.5,
+            0.9,
+            0.99,
+            1
+          ]
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "variable_with_inline_lookup.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

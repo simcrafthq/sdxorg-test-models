@@ -1,0 +1,117 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-macro-stock",
+    "label": "Stateful stock macro as composite definition",
+    "description": "Translates a Vensim macro containing a stock into an OSDL composite definition.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "macro_input",
+        "label": "macro input",
+        "default": 5
+      },
+      {
+        "name": "macro_parameter",
+        "label": "macro parameter",
+        "default": 1.1
+      }
+    ],
+    "definitions": [
+      {
+        "name": "expression_macro",
+        "parameters": [
+          {
+            "name": "initial_level"
+          }
+        ],
+        "inputs": [
+          {
+            "name": "input"
+          }
+        ],
+        "components": [
+          {
+            "id": "inflow",
+            "type": "sd.flow",
+            "params": {
+              "rate": {
+                "expr": "input"
+              }
+            }
+          },
+          {
+            "id": "level",
+            "type": "sd.stock",
+            "params": {
+              "initial": {
+                "param": "initial_level"
+              }
+            }
+          }
+        ],
+        "connections": [
+          {
+            "from": "inflow.out",
+            "to": "level.in"
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "expr_inst",
+        "type": "core.composite",
+        "params": {
+          "definition": "expression_macro",
+          "parameters": {
+            "initial_level": {
+              "param": "macro_parameter"
+            }
+          },
+          "inputs": {
+            "input": {
+              "param": "macro_input"
+            }
+          }
+        }
+      },
+      {
+        "id": "macro_output",
+        "label": "macro output",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "expr_inst.level.value"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 10,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "macro_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-trend",
+    "label": "Fractional growth trend via exponential smoothing",
+    "description": "Implements Vensim TREND(input, average_time, initial_trend) with sd.smooth and sd.auxiliary.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "average_time",
+        "label": "average time",
+        "default": 6,
+        "unit": "months"
+      },
+      {
+        "name": "initial_trend",
+        "label": "initial trend",
+        "default": 0,
+        "unit": "1/month"
+      }
+    ],
+    "components": [
+      {
+        "id": "input",
+        "label": "input",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "1 + 0.5 * sin(2 * 3.14159 * time() / 20)"
+          }
+        }
+      },
+      {
+        "id": "perceived_input",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "param": "average_time"
+          },
+          "initial": {
+            "expr": "input.value / (1 + initial_trend * average_time)"
+          },
+          "order": 1
+        }
+      },
+      {
+        "id": "trend_of_input",
+        "label": "TREND of input",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "(input.value - perceived_input.value) / (perceived_input.value * average_time)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "input.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "trend_of_input.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

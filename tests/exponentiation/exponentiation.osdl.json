@@ -1,0 +1,85 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "exponentiation",
+    "label": "Exponentiation precedence",
+    "description": "Verifies -2^2 evaluates to -4 and time()^2 squares time.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "associativity",
+        "label": "associativity",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "-2 ^ 2"
+          }
+        }
+      },
+      {
+        "id": "output",
+        "label": "output",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time() ^ 2"
+          }
+        }
+      },
+      {
+        "id": "test",
+        "label": "test",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(associativity.value == 4, 1, 0)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 4,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "associativity.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "test.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

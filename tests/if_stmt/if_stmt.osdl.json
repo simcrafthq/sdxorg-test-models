@@ -1,0 +1,47 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "if-stmt",
+    "label": "Conditional expression",
+    "description": "Tests if(time() > 5, 1, 0) at dt=0.25.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 0.25
+      }
+    },
+    "components": [
+      {
+        "id": "output",
+        "label": "output",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(time() > 5, 1, 0)"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 12,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

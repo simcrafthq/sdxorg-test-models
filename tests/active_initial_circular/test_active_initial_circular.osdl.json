@@ -1,0 +1,68 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-active-initial-circular",
+    "label": "Active initial breaking a smooth feedback cycle",
+    "description": "Breaks an algebraic cycle through an exponential smooth with an explicit initial value.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "smooth_variable",
+        "label": "smooth variable",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "active_initial_variable.value"
+          },
+          "delayTime": 0.5,
+          "initial": 1
+        }
+      },
+      {
+        "id": "active_initial_variable",
+        "label": "active initial variable",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "smooth_variable.value + time() * sin(time())"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 10,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "active_initial_variable.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "smooth_variable.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

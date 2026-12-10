@@ -1,0 +1,86 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-active-initial",
+    "label": "Active initial value",
+    "description": "Initialises a stock with a distinct starting value while the referenced variable tracks time.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "stock_a",
+        "label": "Stock A",
+        "type": "sd.stock",
+        "params": {
+          "initial": 45
+        }
+      },
+      {
+        "id": "flow_a",
+        "label": "Flow A",
+        "type": "sd.flow",
+        "params": {
+          "rate": 1
+        }
+      },
+      {
+        "id": "value_a",
+        "label": "Value A",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time()"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "flow_a.out",
+        "to": "stock_a.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 10,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "flow_a.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_a.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "value_a.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

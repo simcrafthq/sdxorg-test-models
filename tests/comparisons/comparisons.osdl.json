@@ -1,0 +1,142 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "comparisons",
+    "label": "Comparison operators",
+    "description": "Tests <, <=, >, >=, ==, and != against time() == 5.",
+    "time": {
+      "unit": "ticks",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "lt",
+        "label": "lt",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time() < 5"
+          }
+        }
+      },
+      {
+        "id": "lte",
+        "label": "lte",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time() <= 5"
+          }
+        }
+      },
+      {
+        "id": "gt",
+        "label": "gt",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time() > 5"
+          }
+        }
+      },
+      {
+        "id": "gte",
+        "label": "gte",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time() >= 5"
+          }
+        }
+      },
+      {
+        "id": "eq",
+        "label": "eq",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time() == 5"
+          }
+        }
+      },
+      {
+        "id": "neq",
+        "label": "neq",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time() != 5"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 10,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "eq.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "gt.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "gte.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "lt.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "lte.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "neq.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

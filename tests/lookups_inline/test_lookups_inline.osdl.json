@@ -1,0 +1,69 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-lookups-inline",
+    "label": "Inline lookup table",
+    "description": "Maps a Vensim WITH LOOKUP table directly to sd.lookup.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 5
+      }
+    },
+    "components": [
+      {
+        "id": "variable_with_inline_lookup",
+        "label": "Variable with Inline Lookup",
+        "type": "sd.lookup",
+        "params": {
+          "input": {
+            "expr": "time()"
+          },
+          "x": [
+            0,
+            8.75764,
+            19.7556,
+            33.6049,
+            49.0835,
+            63.3401,
+            81.6701,
+            92.057,
+            100
+          ],
+          "y": [
+            -1,
+            -0.630332,
+            -0.0710901,
+            0.232227,
+            -0.118483,
+            -0.2891,
+            0.184834,
+            0.744076,
+            1
+          ]
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "variable_with_inline_lookup.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

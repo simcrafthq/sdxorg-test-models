@@ -1,0 +1,219 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-delay-fixed",
+    "label": "Fixed pipeline delays",
+    "description": "Tests sd.pipeline rounding of fractional, integer, and initial-time-evaluated delay durations.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "time_squared",
+        "label": "time squared",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time() ^ 2"
+          }
+        }
+      },
+      {
+        "id": "df05",
+        "label": "DF05",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "time_squared.value"
+          },
+          "delayTime": 0.5,
+          "initial": -10
+        }
+      },
+      {
+        "id": "df1",
+        "label": "DF1",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "time_squared.value"
+          },
+          "delayTime": 1,
+          "initial": 10
+        }
+      },
+      {
+        "id": "df12",
+        "label": "DF12",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "time_squared.value"
+          },
+          "delayTime": 1.2,
+          "initial": -4
+        }
+      },
+      {
+        "id": "df15",
+        "label": "DF15",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "time_squared.value"
+          },
+          "delayTime": 1.5,
+          "initial": 20
+        }
+      },
+      {
+        "id": "df2",
+        "label": "DF2",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "time_squared.value"
+          },
+          "delayTime": 2,
+          "initial": -3
+        }
+      },
+      {
+        "id": "df37",
+        "label": "DF37",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "time_squared.value"
+          },
+          "delayTime": 3.7,
+          "initial": 4
+        }
+      },
+      {
+        "id": "dst",
+        "label": "DST",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "time_squared.value"
+          },
+          "delayTime": {
+            "expr": "2 + 2 * sin(time())"
+          },
+          "initial": 7
+        }
+      },
+      {
+        "id": "dt2",
+        "label": "DT2",
+        "type": "sd.pipeline",
+        "params": {
+          "input": {
+            "expr": "time_squared.value"
+          },
+          "delayTime": {
+            "expr": "max(1, time() / 2)"
+          },
+          "initial": 4
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 50,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "df05.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "df1.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "df12.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "df15.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "df2.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "df37.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "dst.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "dt2.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "time_squared.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

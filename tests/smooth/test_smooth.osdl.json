@@ -1,0 +1,216 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-smooth",
+    "label": "Exponential smoothing (SMOOTH, SMOOTHI, SMOOTH3, SMOOTH3I, SMOOTH N)",
+    "description": "Exercises first-, second-, and third-order exponential smooths with a step change in smoothing time.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 0.25
+      }
+    },
+    "parameters": [
+      {
+        "name": "initial_value",
+        "label": "Initial Value",
+        "default": 5
+      }
+    ],
+    "components": [
+      {
+        "id": "adjustment_time",
+        "label": "Adjustment Time",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "2 + if(time() >= 10, 2, 0)"
+          }
+        }
+      },
+      {
+        "id": "input",
+        "label": "Input",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "-1 + if(time() >= 5, 5, 0)"
+          }
+        }
+      },
+      {
+        "id": "variable_order",
+        "label": "Variable Order",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "2 + if(time() >= 10, 1, 0)"
+          }
+        }
+      },
+      {
+        "id": "smooth_output",
+        "label": "Smooth output",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "adjustment_time.value"
+          },
+          "order": 1
+        }
+      },
+      {
+        "id": "smooth_i_output",
+        "label": "SmoothI output",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "adjustment_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 1
+        }
+      },
+      {
+        "id": "smooth3_output",
+        "label": "Smooth3 output",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "adjustment_time.value"
+          },
+          "order": 3
+        }
+      },
+      {
+        "id": "smooth3_i_output",
+        "label": "Smooth3I output",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "adjustment_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 3
+        }
+      },
+      {
+        "id": "smooth_n_output",
+        "label": "Smooth N output",
+        "type": "sd.smooth",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "adjustment_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 2
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 20,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "adjustment_time.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "input.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "smooth_n_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "smooth_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "smooth3_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "smooth3_i_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "smooth_i_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "variable_order.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

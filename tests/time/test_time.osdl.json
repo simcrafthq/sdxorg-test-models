@@ -1,0 +1,115 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-time",
+    "label": "Simulation clock expressions",
+    "description": "Branches inflows and outflows on time() == initial_time and time() == final_time.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "inflow",
+        "label": "Inflow",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "if(time() == 0, 10, 3)"
+          }
+        }
+      },
+      {
+        "id": "outflow_1",
+        "label": "Outflow 1",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "stock.value / 1"
+          }
+        }
+      },
+      {
+        "id": "outflow_2",
+        "label": "Outflow 2",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "if(time() == 10, 2, 0)"
+          }
+        }
+      },
+      {
+        "id": "stock",
+        "label": "Stock",
+        "type": "sd.stock",
+        "params": {
+          "initial": 0
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "inflow.out",
+        "to": "stock.in"
+      },
+      {
+        "from": "stock.out",
+        "to": "outflow_1.in"
+      },
+      {
+        "from": "stock.out",
+        "to": "outflow_2.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 10,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "inflow.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "outflow_1.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "outflow_2.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

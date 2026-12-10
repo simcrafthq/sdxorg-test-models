@@ -1,0 +1,112 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-lookups",
+    "label": "Lookup table feeding a stock inflow",
+    "description": "Interpolates a piecewise linear lookup table over time and integrates its output.",
+    "time": {
+      "unit": "minutes",
+      "integration": {
+        "method": "euler",
+        "dt": 0.25
+      }
+    },
+    "components": [
+      {
+        "id": "lookup_function_call",
+        "label": "lookup function call",
+        "type": "sd.lookup",
+        "params": {
+          "input": {
+            "expr": "time()"
+          },
+          "x": [
+            0,
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45
+          ],
+          "y": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "id": "rate",
+        "label": "rate",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "lookup_function_call.value"
+          }
+        }
+      },
+      {
+        "id": "accumulation",
+        "label": "accumulation",
+        "type": "sd.stock",
+        "params": {
+          "initial": 0
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "rate.out",
+        "to": "accumulation.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 45,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "accumulation.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "lookup_function_call.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        },
+        {
+          "path": "rate.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.25
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

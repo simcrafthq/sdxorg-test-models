@@ -1,0 +1,183 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-chained-initialization",
+    "label": "Chained stock initialisation",
+    "description": "Initialises Stock B from the initial values of Stocks A, C, and D.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "flow_a",
+        "label": "Flow A",
+        "type": "sd.flow",
+        "params": {
+          "rate": 1
+        }
+      },
+      {
+        "id": "flow_b",
+        "label": "Flow B",
+        "type": "sd.flow",
+        "params": {
+          "rate": 1
+        }
+      },
+      {
+        "id": "flow_c",
+        "label": "Flow C",
+        "type": "sd.flow",
+        "params": {
+          "rate": 1
+        }
+      },
+      {
+        "id": "flow_d",
+        "label": "Flow D",
+        "type": "sd.flow",
+        "params": {
+          "rate": 1
+        }
+      },
+      {
+        "id": "stock_a",
+        "label": "Stock A",
+        "type": "sd.stock",
+        "params": {
+          "initial": 3
+        }
+      },
+      {
+        "id": "stock_b",
+        "label": "Stock B",
+        "type": "sd.stock",
+        "params": {
+          "initial": {
+            "expr": "stock_a.value + stock_c.value + stock_d.value"
+          }
+        }
+      },
+      {
+        "id": "stock_c",
+        "label": "Stock C",
+        "type": "sd.stock",
+        "params": {
+          "initial": 5
+        }
+      },
+      {
+        "id": "stock_d",
+        "label": "Stock D",
+        "type": "sd.stock",
+        "params": {
+          "initial": 7
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "flow_a.out",
+        "to": "stock_a.in"
+      },
+      {
+        "from": "flow_b.out",
+        "to": "stock_b.in"
+      },
+      {
+        "from": "flow_c.out",
+        "to": "stock_c.in"
+      },
+      {
+        "from": "flow_d.out",
+        "to": "stock_d.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 10,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "flow_a.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "flow_b.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "flow_c.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "flow_d.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_a.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_b.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_c.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_d.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

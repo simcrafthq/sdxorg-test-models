@@ -1,0 +1,216 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-delays",
+    "label": "Material delays (DELAY1, DELAY3, DELAY N)",
+    "description": "Exercises first-, third-, and Nth-order exponential material delays with a step change in delay time.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "initial_value",
+        "label": "Initial Value",
+        "default": 6
+      }
+    ],
+    "components": [
+      {
+        "id": "delay_time",
+        "label": "Delay Time",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "4 + if(time() >= 15, 2, 0)"
+          }
+        }
+      },
+      {
+        "id": "input",
+        "label": "Input",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "-1 + if(time() >= 5, 5, 0)"
+          }
+        }
+      },
+      {
+        "id": "order_variable",
+        "label": "Order Variable",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "2 + if(time() >= 10, 1, 0)"
+          }
+        }
+      },
+      {
+        "id": "output_delay1",
+        "label": "Output Delay1",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "delay_time.value"
+          },
+          "order": 1
+        }
+      },
+      {
+        "id": "output_delay1i",
+        "label": "Output Delay1I",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "delay_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 1
+        }
+      },
+      {
+        "id": "output_delay3",
+        "label": "Output Delay3",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "delay_time.value"
+          },
+          "order": 3
+        }
+      },
+      {
+        "id": "output_delay3i",
+        "label": "Output Delay3I",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "delay_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 3
+        }
+      },
+      {
+        "id": "output_delayn",
+        "label": "OutputDelayN",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "input.value"
+          },
+          "delayTime": {
+            "expr": "delay_time.value"
+          },
+          "initial": {
+            "param": "initial_value"
+          },
+          "order": 2
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "delay_time.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "input.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "order_variable.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "output_delay1.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "output_delay1i.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "output_delay3.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "output_delay3i.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "output_delayn.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-ln",
+    "label": "Natural logarithm",
+    "description": "Evaluates ln(StockA) as StockA doubles every month from 0.0001.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "stock_a",
+        "label": "StockA",
+        "type": "sd.stock",
+        "params": {
+          "initial": 0.0001
+        }
+      },
+      {
+        "id": "flow_a",
+        "label": "FlowA",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "stock_a.value"
+          }
+        }
+      },
+      {
+        "id": "test_ln",
+        "label": "test ln",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "ln(stock_a.value)"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "flow_a.out",
+        "to": "stock_a.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 20,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "flow_a.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_a.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "test_ln.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

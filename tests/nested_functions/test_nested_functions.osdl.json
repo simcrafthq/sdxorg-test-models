@@ -1,0 +1,78 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-nested-functions",
+    "label": "Nested conditionals and modulo inside a flow",
+    "description": "Evaluates nested if() expressions and integrates a modulo-gated inflow.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "nested_if_then_else",
+        "label": "nested if then else",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "if(time() < 5, 0, if(time() < 10, 1, 2))"
+          }
+        }
+      },
+      {
+        "id": "nested_inflow",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "if((time() % 3) < 2, time(), 0)"
+          }
+        }
+      },
+      {
+        "id": "nested_integ",
+        "label": "nested integ",
+        "type": "sd.stock",
+        "params": {
+          "initial": 0
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "nested_inflow.out",
+        "to": "nested_integ.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 20,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "nested_if_then_else.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "nested_integ.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

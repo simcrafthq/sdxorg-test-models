@@ -1,0 +1,104 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-delay-numeric-error",
+    "label": "Sixth-order material delay conservation",
+    "description": "Checks stock conservation across a sixth-order exponential delay.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 0.125
+      }
+    },
+    "components": [
+      {
+        "id": "inflow_delayn",
+        "label": "Inflow DelayN",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "if(time() >= 5, 10, 0)"
+          }
+        }
+      },
+      {
+        "id": "delay_n",
+        "type": "sd.delay",
+        "params": {
+          "input": {
+            "expr": "inflow_delayn.rate"
+          },
+          "delayTime": 10,
+          "initial": 10,
+          "order": 6
+        }
+      },
+      {
+        "id": "outflow_delayn",
+        "label": "Outflow DelayN",
+        "type": "sd.flow",
+        "params": {
+          "rate": {
+            "expr": "delay_n.value"
+          }
+        }
+      },
+      {
+        "id": "stock_delayn",
+        "label": "Stock DelayN",
+        "type": "sd.stock",
+        "params": {
+          "initial": 0
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "inflow_delayn.out",
+        "to": "stock_delayn.in"
+      },
+      {
+        "from": "stock_delayn.out",
+        "to": "outflow_delayn.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "inflow_delayn.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.125
+            }
+          ]
+        },
+        {
+          "path": "outflow_delayn.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.125
+            }
+          ]
+        },
+        {
+          "path": "stock_delayn.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 0.125
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

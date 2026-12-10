@@ -1,0 +1,74 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-dynamic-final-time",
+    "label": "Early stop condition",
+    "description": "Stops a run early via experiment stopWhen once a control variable exceeds 50.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "max_time",
+        "label": "max time",
+        "default": 100
+      }
+    ],
+    "components": [
+      {
+        "id": "current_time",
+        "label": "current time",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "time()"
+          }
+        }
+      },
+      {
+        "id": "my_control_var",
+        "label": "my control var",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "current_time.value * 2 - 5"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "current_time.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "my_control_var.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ],
+      "stopWhen": "my_control_var.value > 50"
+    }
+  ]
+}

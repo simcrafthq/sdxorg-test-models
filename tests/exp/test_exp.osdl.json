@@ -1,0 +1,86 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-exp",
+    "label": "Exponential function",
+    "description": "Evaluates exp(StockA) as StockA increases from -5 to 5.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "components": [
+      {
+        "id": "flow_a",
+        "label": "FlowA",
+        "type": "sd.flow",
+        "params": {
+          "rate": 0.1
+        }
+      },
+      {
+        "id": "stock_a",
+        "label": "StockA",
+        "type": "sd.stock",
+        "params": {
+          "initial": -5
+        }
+      },
+      {
+        "id": "test_exp",
+        "label": "test exp",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "exp(stock_a.value)"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "flow_a.out",
+        "to": "stock_a.in"
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 100,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "flow_a.rate",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "stock_a.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        },
+        {
+          "path": "test_exp.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

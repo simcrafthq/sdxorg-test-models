@@ -1,0 +1,137 @@
+{
+  "$schema": "https://osdl.dev/schemas/0.1/osdl.schema.json",
+  "osdl": "0.1",
+  "model": {
+    "name": "test-macro-cross-reference",
+    "label": "Nested composite definitions (macro calling macro)",
+    "description": "Translates a Vensim macro that invokes a second macro into nested OSDL composite definitions.",
+    "time": {
+      "unit": "months",
+      "integration": {
+        "method": "euler",
+        "dt": 1
+      }
+    },
+    "parameters": [
+      {
+        "name": "macro_input",
+        "label": "macro input",
+        "default": 5
+      },
+      {
+        "name": "macro_parameter",
+        "label": "macro parameter",
+        "default": 1.1
+      }
+    ],
+    "definitions": [
+      {
+        "name": "second_macro",
+        "inputs": [
+          {
+            "name": "input"
+          },
+          {
+            "name": "parameter"
+          }
+        ],
+        "components": [
+          {
+            "id": "result",
+            "type": "sd.auxiliary",
+            "params": {
+              "value": {
+                "expr": "input / parameter"
+              }
+            }
+          }
+        ],
+        "connections": []
+      },
+      {
+        "name": "expression_macro",
+        "inputs": [
+          {
+            "name": "input"
+          },
+          {
+            "name": "parameter"
+          }
+        ],
+        "components": [
+          {
+            "id": "inner",
+            "type": "core.composite",
+            "params": {
+              "definition": "second_macro",
+              "inputs": {
+                "input": {
+                  "expr": "input"
+                },
+                "parameter": {
+                  "expr": "parameter"
+                }
+              }
+            }
+          },
+          {
+            "id": "result",
+            "type": "sd.auxiliary",
+            "params": {
+              "value": {
+                "expr": "inner.result.value"
+              }
+            }
+          }
+        ],
+        "connections": []
+      }
+    ],
+    "components": [
+      {
+        "id": "expr_inst",
+        "type": "core.composite",
+        "params": {
+          "definition": "expression_macro",
+          "inputs": {
+            "input": {
+              "param": "macro_input"
+            },
+            "parameter": {
+              "param": "macro_parameter"
+            }
+          }
+        }
+      },
+      {
+        "id": "macro_output",
+        "label": "macro output",
+        "type": "sd.auxiliary",
+        "params": {
+          "value": {
+            "expr": "expr_inst.result.value"
+          }
+        }
+      }
+    ],
+    "connections": []
+  },
+  "experiments": [
+    {
+      "name": "baseline",
+      "duration": 1,
+      "replications": 1,
+      "outputs": [
+        {
+          "path": "macro_output.value",
+          "records": [
+            {
+              "type": "timeseries",
+              "interval": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
